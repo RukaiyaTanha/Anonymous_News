@@ -1,37 +1,64 @@
-# Multi-stage Dockerfile: build frontend then run PHP app
 
-# Stage 1: build frontend assets with Node
-FROM node:18-alpine AS node_builder
+# Stage 1: Build frontend assets
+FROM node:22-alpine AS frontend
+
 WORKDIR /app
-COPY package.json package-lock.json* yarn.lock* ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
 COPY . .
 RUN npm run build
 
-# Stage 2: run PHP app
-FROM php:8.4-fpm-alpine
-WORKDIR /app
 
-# Install system dependencies
-RUN apk add --no-cache bash git libpng libpng-dev libzip-dev oniguruma-dev sqlite sqlite-dev zlib-dev openssl-dev icu-dev curl
+# Stage 2: Laravel application
+FROM php:8.3-cli-alpine
 
-# Install PHP extensions
-RUN docker-php-ext-install pdo pdo_sqlite pdo_mysql mbstring zip
+WORKDIR /var/www/html
 
-# Install composer (copy from official composer image)
+# Install system dependencies and PostgreSQL support
+RUN apk add --no-cache libpq \
+    && apk add --no-cache --virtual .build-deps \
+       $PHPIZE_DEPS \
+       postgresql-dev \
+       libzip-dev \
+       oniguruma-dev \
+       icu-dev \
+    && docker-php-ext-install \
+       pdo_pgsql \
+       mbstring \
+       zip \
+       intl \
+       bcmath \
+       opcache \
+    && apk del .build-deps
+
+# Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copy app source and built assets
-COPY --from=node_builder /app /app
+# Copy Laravel application
+COPY . .
 
-# Install PHP dependencies
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# Copy compiled frontend assets
+COPY --from=frontend /app/public/build ./public/build
 
-# Ensure sqlite file exists and storage link
-RUN php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-RUN php artisan storage:link || true
+# Prepare Laravel directories
+RUN mkdir -p storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-ENV PORT=8080
-EXPOSE 8080
+# Install production dependencies
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
 
-CMD ["sh", "-lc", "php artisan serve --host 0.0.0.0 --port ${PORT}"]
+# Expose Render's application port
+EXPOSE 10000
+
+# Run migrations and start Laravel
+CMD ["sh", "-c", "php artisan migrate --force && php artisan config:cache && php artisan view:cache && exec php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
