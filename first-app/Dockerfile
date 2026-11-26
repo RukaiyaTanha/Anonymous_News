@@ -17,20 +17,10 @@ FROM php:8.3-cli-alpine
 WORKDIR /var/www/html
 
 # Install system dependencies and PostgreSQL support
-RUN apk add --no-cache libpq \
+RUN apk add --no-cache libpq icu-libs libzip oniguruma \
     && apk add --no-cache --virtual .build-deps \
-       $PHPIZE_DEPS \
-       postgresql-dev \
-       libzip-dev \
-       oniguruma-dev \
-       icu-dev \
-    && docker-php-ext-install \
-       pdo_pgsql \
-       mbstring \
-       zip \
-       intl \
-       bcmath \
-       opcache \
+       $PHPIZE_DEPS postgresql-dev icu-dev libzip-dev oniguruma-dev \
+    && docker-php-ext-install pdo_pgsql mbstring zip intl bcmath opcache \
     && apk del .build-deps
 
 # Install Composer
