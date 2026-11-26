@@ -161,9 +161,9 @@ new class extends Component {
                 </div>
 
                 @if (session('status') === 'language-updated')
-                    <flux:alert icon="check-circle" variant="success" class="mt-4">
+                    <div class="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
                         {{ __('Language preference updated successfully!') }}
-                    </flux:alert>
+                    </div>
                 @endif
             </form>
         </div>
