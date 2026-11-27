@@ -4,6 +4,9 @@
 <div class="container report-detail-page">
     @php
         $primaryImageUrl = $report->primary_image_url;
+        $reportContentText = strip_tags((string) $report->content);
+        $reportPreview = \Illuminate\Support\Str::limit(strip_tags(filled($report->excerpt) ? $report->excerpt : $reportContentText), 280);
+        $hasLongContent = \Illuminate\Support\Str::length($reportContentText) > 280;
         $inlineGalleryMedia = ($report->media ?? collect())
             ->where('media_type', 'image')
             ->skip(1)
@@ -92,11 +95,23 @@
                 </div>
             </div>
 
-            <div class="report-prose">
-                @foreach(collect(preg_split('/\n\s*\n/', trim((string) $report->content)))->filter() as $paragraph)
-                    <p>{{ $paragraph }}</p>
-                @endforeach
-            </div>
+            @if ($hasLongContent)
+                <p class="report-prose-preview">{{ $reportPreview }}</p>
+
+                <details class="report-prose-details">
+                    <summary>
+                        <span class="report-prose-read-more">{{ __('Read full report') }}</span>
+                        <span class="report-prose-read-less">{{ __('Show less') }}</span>
+                    </summary>
+            @endif
+                    <div class="report-prose">
+                        @foreach(collect(preg_split('/\n\s*\n/', trim((string) $report->content)))->filter() as $paragraph)
+                            <p>{{ $paragraph }}</p>
+                        @endforeach
+                    </div>
+            @if ($hasLongContent)
+                </details>
+            @endif
 
             @if($inlineGalleryMedia->isNotEmpty())
                 <div class="report-inline-gallery">

@@ -10,7 +10,7 @@
             <div class="bg-muted relative hidden h-full flex-col p-10 text-white lg:flex dark:border-e dark:border-neutral-800">
                 <div class="absolute inset-0 bg-neutral-900"></div>
                 <a href="{{ route('home') }}" class="relative z-20 flex items-center text-lg font-medium" wire:navigate>
-                    {{ config('app.name', 'Laravel') }}
+                    {{ config('app.name', 'Anonymous News Portal') }}
                 </a>
 
                 @php
@@ -27,7 +27,7 @@
             <div class="w-full lg:p-8">
                 <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
                     <a href="{{ route('home') }}" class="z-20 flex flex-col items-center gap-2 font-medium lg:hidden" wire:navigate>
-                        <span>{{ config('app.name', 'News Portal') }}</span>
+                        <span>{{ config('app.name', 'Anonymous News Portal') }}</span>
                     </a>
                     {{ $slot }}
                 </div>

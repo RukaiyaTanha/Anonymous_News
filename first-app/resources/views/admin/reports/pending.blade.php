@@ -60,6 +60,9 @@
                     $indicators = is_array($report->ai_suspicious_indicators ?? null) ? $report->ai_suspicious_indicators : [];
                     $entities = is_array($report->ai_entities ?? null) ? $report->ai_entities : [];
                     $primaryImageUrl = $report->primary_image_url;
+                    $reportContentText = strip_tags((string) $report->content);
+                    $reportPreview = \Illuminate\Support\Str::limit(strip_tags(filled($report->excerpt) ? $report->excerpt : $reportContentText), 240);
+                    $hasLongContent = \Illuminate\Support\Str::length($reportContentText) > 240;
 
                     if (! $primaryImageUrl && $report->relationLoaded('media')) {
                         $fallbackImagePath = $report->media->first()?->file_path;
@@ -88,10 +91,18 @@
                             @endif
                         </div>
 
-                        @if (!empty($report->excerpt))
-                            <p class="pending-review-excerpt">{{ $report->excerpt }}</p>
+                        @if ($hasLongContent)
+                            <p class="pending-review-excerpt">{{ $reportPreview }}</p>
+                            <details class="pending-review-details">
+                                <summary>
+                                    <span class="pending-review-read-more">{{ __('Read full report') }}</span>
+                                    <span class="pending-review-read-less">{{ __('Show less') }}</span>
+                                </summary>
+                                <p class="pending-review-content">{{ $reportContentText }}</p>
+                            </details>
+                        @else
+                            <p class="pending-review-content">{{ $reportContentText }}</p>
                         @endif
-                        <p class="pending-review-content">{{ strip_tags($report->content) }}</p>
                     </div>
 
                     <aside class="pending-review-controls">

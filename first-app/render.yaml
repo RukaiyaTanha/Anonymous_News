@@ -11,6 +11,9 @@ services:
     healthCheckPath: /
 
     envVars:
+      - key: APP_NAME
+        value: Anonymous News Portal
+
       - key: APP_ENV
         value: production
 

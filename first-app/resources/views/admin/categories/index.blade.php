@@ -17,7 +17,11 @@
 		<section class="admin-panel card-glass">
 			<div class="admin-panel-head">
 				<h2>Category Management</h2>
-				<a href="{{ route('admin.categories.index', ['create' => 1] + request()->except('page')) }}" class="category-create-toggle">+ Add Category</a>
+				<a href="{{ route('admin.categories.index', ['create' => 1] + request()->except('page')) }}" class="category-create-toggle category-icon-action" aria-label="Add category" title="Add category">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+				</a>
 			</div>
 
 			@if (session('success'))
@@ -115,9 +119,14 @@
 								<td>
 									<a
 										href="{{ route('admin.categories.index', ['edit' => $category->id] + request()->except('page')) }}"
-										class="category-edit-btn"
+										class="category-edit-btn category-icon-action"
+										aria-label="Edit {{ $category->name }}"
+										title="Edit {{ $category->name }}"
 									>
-										Edit
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M12 20h9" />
+											<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+										</svg>
 									</a>
 								</td>
 							</tr>

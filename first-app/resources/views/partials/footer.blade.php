@@ -6,7 +6,6 @@
                     <h4>{{ config('app.name', 'ANP') }}</h4>
                     <p>VERIFIED COMMUNITY REPORTING</p>
                 </div>
-                <p class="footer-brand-text">{{ __('Transparent, credible, and community-driven. Powered by AI and human moderation.') }}</p>
                 <div class="footer-socials">
                     <a href="#" aria-label="Twitter">f</a>
                     <a href="#" aria-label="LinkedIn">in</a>
@@ -47,10 +46,6 @@
             <div class="footer-contact">
                 <h5>{{ __('Get in Touch') }}</h5>
                 <div>
-                    <p>{{ __('📍 Location') }}</p>
-                    <strong>Dhaka, Bangladesh</strong>
-                </div>
-                <div>
                     <p>{{ __('✉️ Email') }}</p>
                     <a href="mailto:tanharukiya@gmail.com">tanharukiya@gmail.com</a>
                 </div>
@@ -61,19 +56,11 @@
             </div>
         </div>
 
-        <div class="footer-stats">
+        <div class="footer-credit">
             <div class="footer-developer">
                 <p>{{ __('Developed By') }}</p>
                 <strong>{{ __('@Rukaiya Tanha') }}</strong>
                 <span>{{ __('Building trust in journalism') }}</span>
-            </div>
-            <div class="footer-stat">
-                <strong>1,248+</strong>
-                <span>{{ __('Reports Submitted') }}</span>
-            </div>
-            <div class="footer-stat footer-stat-right">
-                <strong>412</strong>
-                <span>{{ __('Verified & Published') }}</span>
             </div>
         </div>
 
